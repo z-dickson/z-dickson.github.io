@@ -3,21 +3,21 @@ layout: about
 accent: blue
 title: about
 permalink: /about/
-description: Postdoctoral Fellow in Quantitative Methods, London School of Economics
+description: Fellow in Advanced Quantitative Methods, London School of Economics
 nav: true
 nav_order: 0
 
 profile:
   align: right
   image: prof_pic.jpeg
-  alt: Zachary P. Dickson
+  alt: Zach P. Dickson
   image_circular: true # crops the image to make it circular
   more_info:
 
 social: true # includes social icons at the bottom of the page
 ---
 
-I am a Postdoctoral Fellow in Quantitative Methods in the [Department of Methodology](https://www.lse.ac.uk/methodology) at the London School of Economics. I am also affiliated with the [Data Science Institute](https://www.lse.ac.uk/DSI), the [Grantham Research Institute on Climate Change and the Environment](https://www.lse.ac.uk/granthaminstitute/), and the [Public Opinion Analytics Lab](https://www.poal.co.uk/). I completed my PhD at the [University of Glasgow](https://www.gla.ac.uk/schools/socialpolitical/) in 2024.
+I am a Fellow in Advanced Quantitative Methods in the [Department of Methodology](https://www.lse.ac.uk/methodology) at the London School of Economics. I am also affiliated with the [Data Science Institute](https://www.lse.ac.uk/DSI), the [Grantham Research Institute on Climate Change and the Environment](https://www.lse.ac.uk/granthaminstitute/), and the [Public Opinion Analytics Lab](https://www.poal.co.uk/). I completed my PhD at the [University of Glasgow](https://www.gla.ac.uk/schools/socialpolitical/) in 2024.
 
 My research examines the drivers of support for right-wing populism, with a particular focus on the intersection between party competition and localized distributive conflict. I am especially interested in how political actors capitalize on place-based policies and local grievances to shape political preferences and behavior.
 

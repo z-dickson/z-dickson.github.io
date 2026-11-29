@@ -3,14 +3,14 @@
 # -----------------------------------------------------------------------------
 
 title: blank # the website title (if blank, full name will be used instead)
-first_name: Zachary
+first_name: Zach
 middle_name: P.
 last_name: Dickson
 email: z.dickson@lse.ac.uk
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Personal website of Zachary P. Dickson, Postdoctoral Fellow in Quantitative Methods at the London School of Economics.
+  Personal website of Zach P. Dickson, Fellow in Advanced Quantitative Methods at the London School of Economics.
 footer_text: >
-  Zachary P. Dickson
+  Zach P. Dickson
 keywords: political science, political behaviour, causal inference, computational social science, climate politics # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
@@ -301,7 +301,7 @@ display_categories: ["external-services"] # these categories will be displayed o
 
 scholar:
   last_name: [Dickson]
-  first_name: [Zachary P., Zachary, Zachary P]
+  first_name: [Zachary P., Zachary, Zachary P] # the name as published in the .bib files (the site itself uses "Zach")
 
   style: apa
   locale: en

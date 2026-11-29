@@ -1070,11 +1070,7 @@
   // Caption, legend and source for one figure.
   function describe(index) {
     var fig = FIGURES[index];
-    captionEl.textContent = "";
-    var b = document.createElement("b");
-    b.textContent = "Figure " + (index + 1) + ".";
-    captionEl.appendChild(b);
-    captionEl.appendChild(document.createTextNode(" " + fig.caption));
+    captionEl.textContent = fig.caption;
 
     legendEl.textContent = "";
     fig.legend.forEach(function (item) {

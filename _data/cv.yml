@@ -2,7 +2,7 @@
   type: map
   contents:
     - name: Full Name
-      value: Zachary P. Dickson
+      value: Zach P. Dickson
     - name: Email
       value: z.dickson@lse.ac.uk
     - name: Languages
@@ -11,7 +11,7 @@
 - title: Experience
   type: time_table
   contents:
-    - title: Postdoctoral Fellow in Quantitative Methods
+    - title: Fellow in Advanced Quantitative Methods
       institution: London School of Economics
       department: Department of Methodology
       year: 2024 -

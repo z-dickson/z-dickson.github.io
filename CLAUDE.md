@@ -1,4 +1,4 @@
-# Project: Zachary P. Dickson — academic website
+# Project: Zach P. Dickson — academic website
 
 Personal academic website, live at **https://z-dickson.github.io**.
 
@@ -183,6 +183,9 @@ Publications render from the `.bib` files via jekyll-scholar. Useful per-entry f
 - `note` — rendered as raw HTML on its own line (used here for **"Covered in:"** media
   coverage and replication/pre-analysis links, since those have no dedicated buttons).
 - `doi` — enables altmetric/dimensions/scholar badges.
+- The site shows the name as **Zach P. Dickson** (`first_name: Zach` in `_config.yml`),
+  but the `.bib` files keep the published form, "Zachary P.", so author lists and
+  BibTeX exports match the journals.
 - Author self-highlighting: entries use `author={Dickson, Zachary P. and ...}` and
   `_config.yml` `scholar.first_name/last_name` are set to match so the author's name
   is emphasized. Grouping is by `year`, descending. `max_author_limit: 3` collapses
