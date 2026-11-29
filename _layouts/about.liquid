@@ -2,7 +2,7 @@
 layout: default
 ---
 {% comment %}
-  About page: photo and bio. (The homepage is _layouts/home.liquid.)
+  About page: photo, bio and news. (The homepage is _layouts/home.liquid.)
 {% endcomment %}
 <div class="post">
   {% if page.banner_image %}
@@ -38,6 +38,14 @@ layout: default
     {% endif %}
 
     <div class="clearfix">{{ content }}</div>
+
+    <!-- News -->
+    {% if page.news and site.announcements.enabled %}
+      <h2>
+        <a href="{{ '/news/' | relative_url }}" style="color: inherit">news</a>
+      </h2>
+      {% include news.liquid limit=true %}
+    {% endif %}
 
     <!-- Social -->
     {% if page.social %}

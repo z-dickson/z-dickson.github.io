@@ -10,10 +10,11 @@ nav_order: 0
 profile:
   align: right
   image: prof_pic.jpeg
-  alt: Zach P. Dickson
+  alt: Zach Dickson
   image_circular: true # crops the image to make it circular
   more_info:
 
+news: true # includes a list of news items below the bio
 social: true # includes social icons at the bottom of the page
 ---
 

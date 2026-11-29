@@ -44,22 +44,23 @@ $ink-color-dark-light: #a4a7b3;
 $accent-text-color: #1b64be;
 $accent-text-color-dark: #6aabf1;
 
+// (Names are quoted so Sass treats them as text, not as the colours of the same name.)
 // The five "series" colors: used by the homepage figure and, one per page, as that
 // page's accent. Light and dark steps both pass the dataviz palette validator
 // (colour-vision separation, lightness band) against their own surface.
 $series-light: (
-  blue: #257de0,
-  orange: #f47230,
-  aqua: #00b894,
-  yellow: #f2a600,
-  magenta: #ee7fac,
+  "blue": #257de0,
+  "orange": #f47230,
+  "aqua": #00b894,
+  "yellow": #f2a600,
+  "magenta": #ee7fac,
 );
 $series-dark: (
-  blue: #338ced,
-  orange: #e76624,
-  aqua: #00a888,
-  yellow: #d28e05,
-  magenta: #e24d8b,
+  "blue": #338ced,
+  "orange": #e76624,
+  "aqua": #00a888,
+  "yellow": #d28e05,
+  "magenta": #e24d8b,
 );
 
 // Typefaces (loaded from Google Fonts, see _config.yml third_party_libraries)

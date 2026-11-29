@@ -4,13 +4,13 @@
 
 title: blank # the website title (if blank, full name will be used instead)
 first_name: Zach
-middle_name: P.
+middle_name: # left blank on purpose: the site shows "Zach Dickson"
 last_name: Dickson
 email: z.dickson@lse.ac.uk
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Personal website of Zach P. Dickson, Fellow in Advanced Quantitative Methods at the London School of Economics.
+  Personal website of Zach Dickson, Fellow in Advanced Quantitative Methods at the London School of Economics.
 footer_text: >
-  Zach P. Dickson
+  Zach Dickson
 keywords: political science, political behaviour, causal inference, computational social science, climate politics # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: # the emoji used as the favicon (alternatively, provide image name in /assets/img/)

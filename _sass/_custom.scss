@@ -20,9 +20,17 @@ body {
   --page-tint: color-mix(in srgb, var(--page-color) 22%, transparent);
   --axis-color: color-mix(in srgb, var(--global-text-color) 28%, transparent);
   --axis-gutter: 2rem;
+  // Offsets derived from the gutter are written out as plain lengths rather than
+  // computed: the production build's CSS minifier (jekyll-minifier) corrupts
+  // calculations that contain a custom property, which silently drops the
+  // declaration. That only shows on the live site, never in the local preview.
+  // Keep the four values in step here and in the small-screen block below.
+  --axis-gutter-neg: -2rem;
+  --axis-dot-left: -2.387rem; // -(gutter + half a dot, 0.34rem, + half the rule, 0.75px)
+  --axis-tick: 1.4rem; // gutter - 0.6rem
 }
 
-@each $name in (blue, orange, aqua, yellow, magenta) {
+@each $name in ("blue", "orange", "aqua", "yellow", "magenta") {
   body.accent-#{$name} {
     --page-color: var(--series-#{$name});
   }
@@ -82,7 +90,26 @@ b {
       font-weight: inherit !important;
     }
 
-    &::after {
+    // The name on the homepage links to the about page: it stays a heading to look
+    // at, with a quiet underline in the page color on hover.
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--page-color);
+        text-decoration-thickness: 0.06em;
+        text-underline-offset: 0.12em;
+      }
+    }
+
+    // The dot that ends every page title. On the homepage the name is a link, and the
+    // dot hangs off the link itself, so the space after the closing tag cannot push it
+    // away from the name.
+    &:not(.site-name)::after,
+    &.site-name a::after {
       content: "";
       display: inline-block;
       width: 0.2em;
@@ -458,7 +485,7 @@ summary:focus-visible {
 @mixin axis-dot($top) {
   content: "";
   position: absolute;
-  left: calc(-1 * var(--axis-gutter) - 0.34rem - 0.75px);
+  left: var(--axis-dot-left);
   top: $top;
   width: 0.68rem;
   height: 0.68rem;
@@ -546,9 +573,9 @@ summary:focus-visible {
     &::before {
       content: "";
       position: absolute;
-      left: calc(-1 * var(--axis-gutter));
+      left: var(--axis-gutter-neg);
       top: 50%;
-      width: calc(var(--axis-gutter) - 0.6rem);
+      width: var(--axis-tick);
       border-top: 1.5px solid var(--axis-color);
     }
 
@@ -742,6 +769,9 @@ a.btncv {
 @media (max-width: 575.98px) {
   body {
     --axis-gutter: 1.15rem;
+    --axis-gutter-neg: -1.15rem;
+    --axis-dot-left: -1.537rem;
+    --axis-tick: 0.55rem;
   }
 
   .profile {

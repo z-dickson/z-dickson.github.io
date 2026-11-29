@@ -2,22 +2,27 @@
 layout: default
 ---
 {% comment %}
-  Homepage: name, the animated figure, then news. Any text in _pages/home.md would
-  appear between the two (left empty on purpose). The bio and photo live on the
-  about page (_pages/about.md, _layouts/about.liquid).
+  Homepage: the name (a link to the about page) and the animated figure, nothing
+  else. A `subtitle:` or any text in _pages/home.md would show if added (both left
+  out on purpose), as would the news list with `news: true`. The bio, photo and news
+  live on the about page (_pages/about.md, _layouts/about.liquid).
 {% endcomment %}
 <div class="post home">
   <header class="post-header">
     <h1 class="post-title site-name">
-      {%- if site.title == 'blank' -%}
-        {{ site.first_name }}
-        {{ site.middle_name }}
-        {{ site.last_name }}
-      {%- else -%}
-        {{ site.title }}
-      {%- endif -%}
+      <a href="{{ '/about/' | relative_url }}">
+        {%- if site.title == 'blank' -%}
+          {{ site.first_name }}
+          {{ site.middle_name }}
+          {{ site.last_name }}
+        {%- else -%}
+          {{ site.title }}
+        {%- endif -%}
+      </a>
     </h1>
-    <p class="desc">{{ page.subtitle }}</p>
+    {% if page.subtitle %}
+      <p class="desc">{{ page.subtitle }}</p>
+    {% endif %}
   </header>
 
   {% if page.hero_figure and site.data.hero_figure %}

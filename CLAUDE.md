@@ -1,4 +1,4 @@
-# Project: Zach P. Dickson — academic website
+# Project: Zach Dickson — academic website
 
 Personal academic website, live at **https://z-dickson.github.io**.
 
@@ -85,15 +85,15 @@ Live-reload runs on port 35729. Stop with Ctrl-C, or `docker compose down`.
 
 | What | File(s) |
 |------|---------|
-| Homepage (name, animated figure, news) | `_pages/home.md` (layout `_layouts/home.liquid`) |
-| About page: bio, profile photo | `_pages/about.md` (permalink `/about/`, layout `_layouts/about.liquid`) |
+| Homepage (name linking to the about page, animated figure; nothing else) | `_pages/home.md` (layout `_layouts/home.liquid`) |
+| About page: bio, profile photo, news list | `_pages/about.md` (permalink `/about/`, layout `_layouts/about.liquid`) |
 | Published papers | `_bibliography/papers.bib` |
 | Under review / working papers | `_bibliography/working.bib` |
 | Teaching (courses, PhD workshops) | `_pages/teaching.md` |
 | Invited talks + slide links | `_pages/talks.md` |
 | Language models & datasets | `_pages/data.md` (permalink `/data/`) |
 | CV summary + PDF link | `_pages/cv.md` + `_data/cv.yml` (PDF: `assets/pdf/dickson_CV.pdf`) |
-| Homepage news feed | add a file in `_news/` (see existing ones) |
+| News feed (shown on the about page and at `/news/`) | add a file in `_news/` (see existing ones) |
 | Site name, email, URL, social handles | `_config.yml` |
 | Coauthor auto-links | `_data/coauthors.yml` |
 | Journal/venue badges (colors, URLs) | `_data/venues.yml` |
@@ -152,16 +152,24 @@ The stock al-folio look is overridden by **`_sass/_custom.scss`**, imported last
     elsewhere the dots lean away from the pointer. It pauses off-screen, has a pager
     and a Pause button, and does not autoplay under `prefers-reduced-motion`.
     `/#figure-3` opens on a given figure, paused.
-  - The homepage has no text between the figure and the news on purpose (the bio is
-    on the about page).
+  - The homepage is deliberately just the name and the figure: no job title under
+    the name, no bio and no news (those are on the about page). The name in the
+    homepage heading links to the about page.
 - **Navigation:** there is no separate "home" item; the name in the navbar links
-  home (on the homepage that slot shows the social icons). The about page is an
+  home (on the homepage that slot shows the social icons; the big name in the
+  homepage heading links to the about page instead). The about page is an
   ordinary nav page with `nav_order: 0`.
 - **Page accents:** each page sets `accent:` in its front matter (`blue`, `orange`,
   `aqua`, `yellow`, `magenta`); `_layouts/default.liquid` turns that into a body class
   and `--page-color`. These are the same five "series" colours the figure uses,
   defined for light and dark in `_sass/_variables.scss` (`$series-light`,
   `$series-dark`). Keep them as a set: they were checked for colour-blind separation.
+- **No `calc()` with `var()` in the stylesheets.** The production build runs
+  jekyll-minifier, which rewrites `calc(-1 * var(--x))` into invalid CSS; the browser
+  then drops the declaration. In November 2026 this put the timeline dots on top of
+  the news dates on the live site while the local preview looked fine. Use literal
+  lengths (see the `--axis-*` variables in `_sass/_custom.scss`), and check layout
+  changes against a production build: `JEKYLL_ENV=production bundle exec jekyll build`.
 - **Type:** Young Serif for display (one weight), Libre Franklin for everything else,
   loaded from Google Fonts via `third_party_libraries.google_fonts` in `_config.yml`.
 - **Layout settings:** `max_width` is 800px; the navbar collapses below 768px
@@ -183,7 +191,7 @@ Publications render from the `.bib` files via jekyll-scholar. Useful per-entry f
 - `note` — rendered as raw HTML on its own line (used here for **"Covered in:"** media
   coverage and replication/pre-analysis links, since those have no dedicated buttons).
 - `doi` — enables altmetric/dimensions/scholar badges.
-- The site shows the name as **Zach P. Dickson** (`first_name: Zach` in `_config.yml`),
+- The site shows the name as **Zach Dickson** (`first_name: Zach`, blank `middle_name` in `_config.yml`),
   but the `.bib` files keep the published form, "Zachary P.", so author lists and
   BibTeX exports match the journals.
 - Author self-highlighting: entries use `author={Dickson, Zachary P. and ...}` and
