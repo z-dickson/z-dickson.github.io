@@ -29,6 +29,16 @@ resolved during the migration).
    output to the **`gh-pages`** branch.
 2. GitHub Pages serves from `gh-pages` (Settings → Pages → source = `gh-pages`, "legacy" build).
 
+**Do not open or merge a pull request from `master` into `gh-pages`.** GitHub's
+default branch for this repo is `gh-pages` (the built output), so after a push it
+offers "Compare & pull request" for `master`. That PR always conflicts and is never
+needed: pushing to `master` is the whole deployment. Close it if one gets opened.
+
+**If the live site does not update after a push**, check the "Deploy site" run under
+the Actions tab. In November 2026 it failed for three pushes in a row at "Setup Ruby"
+because `ubuntu-latest` had moved to Ubuntu 26.04, where the pinned Ruby 3.2.2 is not
+available; the workflow now pins `ubuntu-24.04` and Ruby `3.2`.
+
 **Known gotcha:** GitHub's own "pages build and deployment" step occasionally fails
 with a transient `Deployment failed, try again later.` This is a GitHub-side error,
 not a content problem — just **re-run the failed "pages build and deployment" run**

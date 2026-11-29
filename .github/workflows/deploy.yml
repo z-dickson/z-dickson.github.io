@@ -67,14 +67,18 @@ permissions:
 jobs:
   deploy:
     # available images: https://github.com/actions/runner-images#available-images
-    runs-on: ubuntu-latest
+    # Pinned: when ubuntu-latest moved to Ubuntu 26.04 (Nov 2026) this job started
+    # failing at "Setup Ruby". 24.04 is the image the site was last built on.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2.2"
+          # "3.2" = latest 3.2.x. An exact patch version (was 3.2.2) is only built for
+          # older runner images, which is what broke the deploy.
+          ruby-version: "3.2"
           bundler-cache: true
       - name: Update _config.yml ⚙️
         uses: fjogeleit/yaml-update-action@main
