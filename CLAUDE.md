@@ -34,6 +34,12 @@ default branch for this repo is `gh-pages` (the built output), so after a push i
 offers "Compare & pull request" for `master`. That PR always conflicts and is never
 needed: pushing to `master` is the whole deployment. Close it if one gets opened.
 
+**If the live site looks half-updated after a deploy** (new content, old styling),
+it is the browser's cached stylesheet: hard-refresh (Ctrl+Shift+R). The stylesheet
+URL carries a digest of `_sass/` (`_plugins/cache-bust.rb`) so that it changes
+whenever the styles do; until November 2026 that digest was computed from a
+directory that does not exist and never changed, which caused exactly this.
+
 **If the live site does not update after a push**, check the "Deploy site" run under
 the Actions tab. In November 2026 it failed for three pushes in a row at "Setup Ruby"
 because `ubuntu-latest` had moved to Ubuntu 26.04, where the pinned Ruby 3.2.2 is not

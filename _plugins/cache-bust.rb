@@ -21,7 +21,8 @@ module Jekyll
 
       def directory_files_content
         target_path = File.join(directory, '**', '*')
-        Dir[target_path].map{|f| File.read(f) unless File.directory?(f) }.join
+        # sorted, so the digest depends only on the files' contents, not on listing order
+        Dir[target_path].sort.map{|f| File.read(f) unless File.directory?(f) }.join
       end
 
       def file_content
@@ -43,7 +44,11 @@ module Jekyll
     end
 
     def bust_css_cache(file_name)
-      CacheDigester.new(file_name: file_name, directory: 'assets/_sass').digest!
+      # The Sass sources live in _sass/ in this repo. This used to point at
+      # 'assets/_sass', which does not exist, so the digest was always the MD5 of an
+      # empty string and main.css kept the same URL forever: after a deploy, browsers
+      # went on using their cached copy of the old stylesheet with the new HTML.
+      CacheDigester.new(file_name: file_name, directory: '_sass').digest!
     end
   end
 end
