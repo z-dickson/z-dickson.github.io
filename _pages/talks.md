@@ -1,4 +1,5 @@
 ---
+accent: aqua
 layout: page
 permalink: /talks/
 title: talks

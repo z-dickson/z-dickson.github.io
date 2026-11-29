@@ -75,7 +75,8 @@ Live-reload runs on port 35729. Stop with Ctrl-C, or `docker compose down`.
 
 | What | File(s) |
 |------|---------|
-| Homepage bio, profile photo, social links | `_pages/about.md` |
+| Homepage (name, animated figure, news) | `_pages/home.md` (layout `_layouts/home.liquid`) |
+| About page: bio, profile photo | `_pages/about.md` (permalink `/about/`, layout `_layouts/about.liquid`) |
 | Published papers | `_bibliography/papers.bib` |
 | Under review / working papers | `_bibliography/working.bib` |
 | Teaching (courses, PhD workshops) | `_pages/teaching.md` |
@@ -87,6 +88,76 @@ Live-reload runs on port 35729. Stop with Ctrl-C, or `docker compose down`.
 | Coauthor auto-links | `_data/coauthors.yml` |
 | Journal/venue badges (colors, URLs) | `_data/venues.yml` |
 | PDFs / slide decks / images | `assets/pdf/`, `assets/html/`, `assets/img/` |
+| Look & feel (type, colors, link/hover styles) | `_sass/_custom.scss` (loaded last), colors in `_sass/_themes.scss`, fonts in `_sass/_variables.scss` |
+| Animated homepage figure | `assets/js/hero-figure.js`; data in `_data/hero_figure.json` (rebuild with `bin/build-hero-data.py`) |
+
+## Design layer (added November 2026)
+
+The stock al-folio look is overridden by **`_sass/_custom.scss`**, imported last in
+`assets/css/main.scss`. Keep site-specific styling there rather than editing
+`_sass/_base.scss`, so upstream theme files stay diffable.
+
+- **Concept: the dot.** Every observation in a dataset is a dot, so the dot is the one
+  recurring mark: the animated homepage figure is made of them, each page title ends
+  in one, the current nav item has one under it, and papers and news items sit as
+  points on a vertical time axis (hollow points on the working-papers page).
+  Deliberately no cards, tiles, gradients, shadows or outlined buttons, and nothing
+  tilted (an earlier draft tilted the photo and journal covers; that was rejected).
+- **Homepage figure:** `assets/js/hero-figure.js` (vanilla JS on a canvas, no
+  dependencies), markup in `_layouts/home.liquid`, switched on by `hero_figure: true`
+  in `_pages/home.md`. About 1,800 dots morph through six charts of **real data**,
+  **broadly one figure per piece of work** (PARTYPRESS has two, at the owner's request):
+  1. PARTYPRESS working paper: press releases as lines of text, each mark coloured by
+     policy topic (real sentence shares; the four most common topics get a colour).
+  2. APSR 2024 (elite cues): a tile map of US states; dots are Google Trends
+     interest in "liberate" on 17 April 2020, the three states named in the tweets
+     highlighted.
+  3. Comparative Political Studies 2024: the article's Figure 2, party families' net
+     support for climate policy in their press releases by half-year (radical right
+     in ink, below zero), with dot clusters sized by number of releases.
+  4. APSR 2026 (NHS): one dot per GP practice in England that closed 2013-2023, on
+     an outline of England.
+  5. PARTYPRESS again: the article's Figure 2(b), what else press releases about
+     energy talk about (climate or the economy), by quarter, with the two crisis
+     events marked. (The site owner asked for this in place of the Lancet figure,
+     so PARTYPRESS has two figures and the Lancet report none.)
+  6. Political Communication 2024: the article's Figure 2, the share of members'
+     COVID tweets opposing COVID policies by party and fortnight (party average as a
+     line, dots filling the band one standard error either side).
+  The order is deliberate: the three press-release figures (1, 3, 5) are spaced out
+  so they do not run back to back. To reorder, move entries in the `FIGURES` list.
+  - The numbers are in `_data/hero_figure.json`, inlined into the page by the layout.
+    `bin/build-hero-data.py` regenerates it. Figure 6 comes from a public GitHub
+    repo (`PolComm_2024_replication`); figures 1 to 5 read **project folders on the
+    author's machine** (paths at the top of the
+    script; needs pandas, pyarrow, shapely). If a folder is missing the script keeps
+    that section from the existing JSON. It counts rows and copies published values;
+    it does not re-estimate anything. Run prettier on the JSON afterwards.
+  - Each figure's source line names the article and links to the publication (DOI,
+    or the working-paper PDF), not to a data repo.
+  - Captions, legends and sources are built in the `FIGURES` list in the script,
+    mostly from the data, so they stay true if the data change.
+  - Pointing at a state (figure 2), a half-year (3), a quarter (5) or a fortnight (6)
+    shows its value;
+    elsewhere the dots lean away from the pointer. It pauses off-screen, has a pager
+    and a Pause button, and does not autoplay under `prefers-reduced-motion`.
+    `/#figure-3` opens on a given figure, paused.
+  - The homepage has no text between the figure and the news on purpose (the bio is
+    on the about page).
+- **Navigation:** there is no separate "home" item; the name in the navbar links
+  home (on the homepage that slot shows the social icons). The about page is an
+  ordinary nav page with `nav_order: 0`.
+- **Page accents:** each page sets `accent:` in its front matter (`blue`, `orange`,
+  `aqua`, `yellow`, `magenta`); `_layouts/default.liquid` turns that into a body class
+  and `--page-color`. These are the same five "series" colours the figure uses,
+  defined for light and dark in `_sass/_variables.scss` (`$series-light`,
+  `$series-dark`). Keep them as a set: they were checked for colour-blind separation.
+- **Type:** Young Serif for display (one weight), Libre Franklin for everything else,
+  loaded from Google Fonts via `third_party_libraries.google_fonts` in `_config.yml`.
+- **Layout settings:** `max_width` is 800px; the navbar collapses below 768px
+  (`navbar-expand-md` in `_includes/header.liquid`) so the name and links fit on one
+  line; the homepage news list is not a nested scroll box
+  (`announcements.scrollable: false`).
 
 ## Publications system (al-folio BibTeX conventions)
 

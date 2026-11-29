@@ -1,4 +1,5 @@
 ---
+accent: orange # page accent color (see $series-* in _sass/_variables.scss)
 layout: page
 permalink: /publications/
 title: "publications"

@@ -1,0 +1,74 @@
+---
+layout: default
+---
+{% comment %}
+  Homepage: name, the animated figure, then news. Any text in _pages/home.md would
+  appear between the two (left empty on purpose). The bio and photo live on the
+  about page (_pages/about.md, _layouts/about.liquid).
+{% endcomment %}
+<div class="post home">
+  <header class="post-header">
+    <h1 class="post-title site-name">
+      {%- if site.title == 'blank' -%}
+        {{ site.first_name }}
+        {{ site.middle_name }}
+        {{ site.last_name }}
+      {%- else -%}
+        {{ site.title }}
+      {%- endif -%}
+    </h1>
+    <p class="desc">{{ page.subtitle }}</p>
+  </header>
+
+  {% if page.hero_figure and site.data.hero_figure %}
+    <!-- Animated figure (assets/js/hero-figure.js) drawn from _data/hero_figure.json. Hidden when JavaScript is off. -->
+    <figure class="hero-figure" data-hero-figure>
+      <canvas
+        role="img"
+        aria-label="Animated figure in six parts, built from dots, drawn from five pieces of research. One: party press releases in Europe as text, coloured by policy topic. Two: a map of US states by Google searches for the word liberate on 17 April 2020. Three: how far each party family backed or opposed climate policy in its press releases, by half-year, with the radical right below zero. Four: a map of GP practices that closed in England. Five: among European party press releases about energy, the share that also address climate and the share that also address the economy, by quarter, crossing over during the 2021 to 2022 energy crisis. Six: the share of tweets about COVID-19 by members of the US Congress that opposed COVID-19 policies, over time, for Republicans and Democrats. The caption below describes the part on show."
+      ></canvas>
+      <figcaption>
+        <span class="hero-figure__caption" data-hero-caption></span>
+        <span class="hero-figure__legend" data-hero-legend></span>
+        <span class="hero-figure__controls">
+          <span data-hero-pager style="display: contents"></span>
+          <button type="button" class="hero-figure__pause" data-hero-pause>Pause</button>
+        </span>
+        <span class="hero-figure__source" data-hero-source></span>
+      </figcaption>
+    </figure>
+    <noscript>
+      <style>
+        .hero-figure {
+          display: none;
+        }
+      </style>
+    </noscript>
+    <script id="hero-figure-data" type="application/json">
+      {{ site.data.hero_figure | jsonify }}
+    </script>
+    <script defer src="{{ '/assets/js/hero-figure.js' | relative_url | bust_file_cache }}"></script>
+  {% endif %}
+
+  <article>
+    {% if content != blank %}
+      <div class="home-lede">{{ content }}</div>
+    {% endif %}
+
+    <!-- News -->
+    {% if page.news and site.announcements.enabled %}
+      <h2>
+        <a href="{{ '/news/' | relative_url }}" style="color: inherit">news</a>
+      </h2>
+      {% include news.liquid limit=true %}
+    {% endif %}
+
+    <!-- Selected papers -->
+    {% if page.selected_papers %}
+      <h2>
+        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">selected publications</a>
+      </h2>
+      {% include selected_papers.liquid %}
+    {% endif %}
+  </article>
+</div>

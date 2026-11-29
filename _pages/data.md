@@ -1,4 +1,5 @@
 ---
+accent: magenta
 layout: page
 permalink: /data/
 title: models & data

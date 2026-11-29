@@ -1,4 +1,5 @@
 ---
+accent: yellow
 layout: page
 permalink: /working-papers/
 title: working papers
