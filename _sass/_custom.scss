@@ -134,6 +134,27 @@ b {
   }
 }
 
+// Homepage: the name and job title centred, over a hairline the full width of the
+// page, so the name has a floor to stand on rather than floating above the figure.
+.post.home .post-header {
+  text-align: center;
+  padding-bottom: 1.75rem;
+  border-bottom: 1.5px solid var(--axis-color);
+
+  .post-title:last-child {
+    margin-bottom: 0;
+  }
+
+  // The job title under the name: small and grey, well below the name in weight.
+  .desc {
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--global-text-color-light);
+  }
+}
+
 /******************************************************************************
  * Prose
  ******************************************************************************/
@@ -782,6 +803,29 @@ a.btncv {
     &.float-left {
       margin-right: 1rem;
     }
+  }
+
+  // The canvas has room above the figure already, so less space under the hairline.
+  .post.home .post-header {
+    margin-bottom: 1rem;
+  }
+
+  // The pager and Pause button sit straight under the figure on a phone, so they
+  // stay put while the text below changes length (see reserve() in hero-figure.js).
+  .hero-figure__controls {
+    order: -1;
+  }
+
+  // Keep the rows together at the top of the reserved height, spare room at the end.
+  .hero-figure figcaption {
+    align-content: flex-start;
+  }
+
+  // The caption runs edge to edge (justified) on a phone, flush with the figure.
+  .hero-figure__caption {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
 
   .hero-figure__legend {

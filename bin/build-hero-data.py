@@ -1,31 +1,21 @@
 #!/usr/bin/env python3
 """Build _data/hero_figure.json, the real data behind the animated homepage figure.
 
-One figure per piece of work, each drawn from that work's own data:
+Sections, each drawn from that work's own data (the figures are described in the
+docstrings below and in CLAUDE.md):
 
-  press     PARTYPRESS working paper (Dickson & Erfort). Totals from the public
-            dashboard metadata; the share of sentences on each policy topic from the
-            released document-level file. Local project folder.
-  wedge     "Going against the Grain: Climate Change as a Wedge Issue for the
-            Radical Right" (Comparative Political Studies 2024). The article's
-            Figure 2: party families' positions on climate policy in their press
-            releases, by half-year. Local replication folder (the same
-            press_releases.pkl is in github.com/z-dickson/CPS_2024_replication).
-  energy    PARTYPRESS again: the article's Figure 2(b), what else press releases
-            about energy also talk about (climate or the economy), by quarter.
-            Local project folder.
-  closures  "Public Service Decline and Support for the Populist Right" (APSR 2026).
-            GP practices that closed 2013-2023, located by postcode, exactly as
-            create_gp_patient_survey_panel/get_practice_closures.py does, keeping
-            those with an English postcode. The outline of England is traced from
-            the same postcode directory. Local folder.
-  liberate  "Elite Cues and Non-compliance" (APSR 2024). Google Trends interest in
-            "liberate" by state on 17 April 2020. Local replication folder.
-  covid     "The Effects of COVID-19 Infection on Opposition to COVID-19 Policies"
-            (Political Communication 2024). The article's Figure 2: the share of
-            legislators' COVID tweets opposing COVID policies, by party and
-            fortnight, computed as the replication code does.
-            github.com/z-dickson/PolComm_2024_replication
+  press       PARTYPRESS working paper: totals and topic shares. Local project folder.
+  wedge       CPS 2024: each party's net support for climate policy. Local folder.
+  energy      PARTYPRESS Figure 2(b): what else energy releases talk about. Local.
+  closures    APSR 2026: GP practices that closed 2013-2023, with the year. Local.
+  liberate    APSR 2024: Google Trends for "liberate" by state, and the article's
+              published mobility estimates (final replication upload). Local.
+  covid       Political Communication 2024: each member's opposition share in two
+              periods. github.com/z-dickson/PolComm_2024_replication
+  pop         Perspectives on Politics 2024: YouGov issue priorities by gender
+              (us_MIP.xlsx, uk_MIP.xlsx from the replication repository). Local clone.
+  efficiency  Energy bills working paper: mean EPC rating by LSOA, pooled into grid
+              squares. Local folder (only the efficiency file and postcode directory).
 
 Nothing is modelled or re-estimated: the script counts rows, takes simple averages
 the papers themselves report, copies coordinates, and computes the facts the
@@ -35,9 +25,8 @@ section is kept as it is in the existing JSON, so the script still runs elsewher
 
     python3 bin/build-hero-data.py && npx prettier --write _data/hero_figure.json
 
-Needs pandas, pyarrow and shapely for the local sections.
-Five sections (press, wedge, energy, closures, liberate) read local folders; covid
-comes from the public GitHub repository.
+Needs pandas, pyarrow, shapely and openpyxl for the local sections. Every section
+but covid reads a local folder; covid comes from the public GitHub repository.
 """
 
 import csv
@@ -54,9 +43,19 @@ PARTYPRESS_DIR = HOME / "Dropbox/main/dickson_main/Research Projects/party press
 NHS_DIR = HOME / "Dropbox/main/dickson_main/Research Projects/NHS_APSR_DATAVERSE_REPO"
 ELITE_CUES_DIR = HOME / "Dropbox/main/Joint_projects_zach_sara/elite_cues_apsr_submission/apsr_replication"
 WEDGE_DIR = HOME / "Dropbox/main/Joint_projects_zach_sara/Wedge_Issue_paper/CPS resubmission/Replication/climate_change_radical_right_CPS"
+# The final replication upload: its output_data holds the estimates behind the published figures.
+ELITE_CUES_FINAL = ELITE_CUES_DIR / "elite_cues_APSR_final_upload"
+# Local clone of github.com/z-dickson/gender_gap_in_responsiveness_replication (the YouGov files).
+POP_DIR = HOME / "Dropbox/main/dickson_main/Research Projects/gender_representation_POP/gender_gap_replication/gender_gap_in_responsiveness_replication"
+# Energy prices paper: only the LSOA energy-efficiency file (built from the public EPC
+# register) and the ONS postcode directory are read from this folder.
+ENERGY_PRICES_DIR = HOME / "Dropbox/main/dickson_main/Research Projects/energy_prices_replication/data"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "_data" / "hero_figure.json"
 
 CLOSURE_YEARS = (2013, 2023)
+MIN_PARTY_RELEASES = 20  # parties with fewer environment/energy releases are left out of the climate figure
+MIN_MEMBER_TWEETS = 5  # members need this many COVID tweets in each period to appear in the COVID figure
+EFFICIENCY_CELL_KM = 10  # grid square for the energy-efficiency map
 
 TOPIC_LABELS = {"Law and Crime": "Law and crime", "International Affairs": "International affairs", "Social Welfare": "Social welfare"}
 CAP_CODES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23]
@@ -108,15 +107,17 @@ def press():
 
 
 def wedge():
-    """Figure 2 of the CPS article, following plot_party_positions() in its functions.py.
+    """The CPS article's measure, party by party.
 
     Press releases on the environment and energy (minus the two nuclear topics), each
-    coded +1 if it supports climate policy, -1 if it opposes it, 0 otherwise. The figure
-    is the mean of that code by party family and half-year. (The article then applies a
-    LOWESS smoother with frac=0.14, which at 27 half-years leaves the means unchanged.)
+    coded +1 if it supports climate policy, -1 if it opposes it, 0 otherwise, exactly
+    as plot_party_positions() in the article's functions.py. The article plots the mean
+    by party family and half-year; this takes the mean for each party over the whole
+    period instead, so that each dot is a party. Parties with fewer than
+    MIN_PARTY_RELEASES releases are left out. A few parties appear in the data under
+    two English names (a name change, or a different label in different years); they
+    are merged under one.
     """
-    import warnings
-
     import pandas as pd
 
     names = {
@@ -127,39 +128,46 @@ def wedge():
         "Liberal": "Liberals",
         "Social Democracy": "Social democrats",
     }
+    same_party = {
+        ("Austria", "The Greens -- The Green Alternative"): "The Greens",
+        ("Germany", "Christian Democratic Union"): "CDU/CSU",
+        ("Germany", "Christian Democratic Union / Christian Social Union"): "CDU/CSU",
+        ("UK", "Labour Party"): "Labour",
+        ("UK", "Liberals"): "Liberal Democrats",
+    }
     df = pd.read_pickle(WEDGE_DIR / "data/press_releases.pkl")
     df["climate_position"] = df["climate_position"].fillna(0).astype(float)
     df = df[df["environment_energy"] == 1]
     df = df[~df["topic_model_topics"].isin(["11_nuclear_expansion_power_plant", "1_nuclear_use_energy_environment"])]
     df = df[df["family_name"].isin(names)]
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", FutureWarning)  # "6M" is the frequency the article uses
-        grouped = df.groupby(["family_name", pd.Grouper(key="date", freq="6M")]).agg(n=("total", "sum"), position=("climate_position", "mean"))
-    dates = sorted(grouped.index.get_level_values("date").unique())
-    families = []
-    for family, label in names.items():
-        cells = grouped.loc[family]
-        families.append(
-            {
-                "name": label,
-                # net support in %, and press releases, for each half-year (None where there were none)
-                "values": [round(100 * float(cells.loc[d, "position"]), 1) if d in cells.index else None for d in dates],
-                "n": [int(cells.loc[d, "n"]) if d in cells.index else 0 for d in dates],
-            }
-        )
+    df = df.assign(name=[same_party.get((c, n), n) for c, n in zip(df["country"], df["party_name_english"])])
 
-    radical = families[0]["values"]
-    last_non_negative = max(k for k, v in enumerate(radical) if v is not None and v >= 0)
+    grouped = df.groupby(["family_name", "country", "name"]).agg(n=("climate_position", "size"), position=("climate_position", "mean")).reset_index()
+    shown = grouped[grouped["n"] >= MIN_PARTY_RELEASES]
+    families = list(names)
+    parties = sorted(
+        ([r.name, r.country, families.index(r.family_name), round(100 * r.position, 1), int(r.n)] for r in shown.itertuples()),
+        key=lambda p: (p[2], p[3]),
+    )
+    # The claim the caption makes: every party below zero is on the radical right.
+    assert all(p[2] == 0 for p in parties if p[3] < 0), "a party outside the radical right is below zero"
+    radical = [p for p in parties if p[2] == 0]
+    family_means = df.groupby("family_name")["climate_position"].mean()
+    years = df["date"].dt.year
     return {
-        "dates": [d.strftime("%Y-%m-%d") for d in dates],  # the day each half-year ends
-        "families": families,  # radical right first
-        "releases": int(len(df)),
-        "parties": int(df["party_name_english"].nunique()),
-        "countries": int(df["country"].nunique()),
+        "families": [names[f] for f in families],  # radical right first
+        # release-weighted net support of each family over the whole period, in %
+        "family_means": [round(100 * float(family_means[f]), 1) for f in families],
+        # name, country, family index, net support (%), press releases
+        "parties": parties,
+        "min_releases": MIN_PARTY_RELEASES,
+        "years": [int(years.min()), int(years.max())],
+        "releases": int(shown["n"].sum()),
+        "countries": int(shown["country"].nunique()),
         "facts": {
-            # the radical right's balance has been below zero in every half-year after this one
-            "radical_negative_after": dates[last_non_negative].strftime("%Y-%m-%d"),
-            "others_always_positive": all(v is None or v > 0 for fam in families[1:] for v in fam["values"]),
+            "radical_parties": len(radical),
+            "radical_below_zero": sum(1 for p in radical if p[3] < 0),
+            "others_min": min(p[3] for p in parties if p[2] != 0),
         },
         "source": {
             "label": "“Going against the Grain: Climate Change as a Wedge Issue for the Radical Right”, Comparative Political Studies (2024)",
@@ -256,7 +264,8 @@ def closures():
         "count": int(len(located)),
         "by_year": {int(y): int(n) for y, n in located["year"].value_counts().sort_index().items()},
         # kilometres east and north of the outline's south-west corner
-        "points": sorted(km(e, n) for e, n in zip(located["oseast1m"], located["osnrth1m"])),
+        # [km east, km north, year closed] for each practice
+        "points": sorted(km(e, n) + [int(y)] for e, n, y in zip(located["oseast1m"], located["osnrth1m"], located["year"])),
         # one ring per land mass, mainland first
         "outline": [[km(e, n) for e, n in part.exterior.coords] for part in parts],
         "source": {
@@ -273,12 +282,30 @@ def liberate():
         if len(row) == 2 and row[0] in STATES:
             states.append([STATES[row[0]], row[0], int(row[1]) if row[1].strip() else 0])
     assert len(states) == 51, f"expected 51 states, found {len(states)}"
+
+    # The article's dynamic matrix-completion estimates for Republican-majority counties
+    # (written by code/matrix_completion.R, plotted as dynamic_MC_estimates_mobility.png).
+    # The figure labels period 0 as 16 April, so period t is 16 April + t days.
+    import datetime
+
+    def estimates(name):
+        rows = list(csv.DictReader((ELITE_CUES_FINAL / f"output_data/table1_dynamic_estimates_{name}.csv").open(encoding="utf-8")))
+        out = []
+        for row in rows:
+            day = datetime.date(2020, 4, 16) + datetime.timedelta(days=int(row[""]))
+            out.append([day.isoformat(), round(float(row["ATT"]), 2), round(float(row["CI.lower"]), 2), round(float(row["CI.upper"]), 2)])
+        return out
+
+    movement, stay = estimates("move"), estimates("stay")
+    assert [r[0] for r in movement] == [r[0] for r in stay]
     return {
         "date": "2020-04-17",
         "term": "liberate",
         "named": ["MN", "MI", "VA"],  # the states in the three "LIBERATE" tweets
         # abbreviation, name, Google Trends interest (0-100, relative to the top state)
         "states": sorted(states),
+        # day, estimate, lower and upper 95% bound: movement, and staying at home
+        "mobility": {"movement": movement, "stay": stay, "first_treated": "2020-04-17"},
         "source": {
             "label": "“Elite Cues and Non-compliance”, American Political Science Review (2024)",
             "url": "https://doi.org/10.1017/S0003055424000741",
@@ -287,48 +314,51 @@ def liberate():
 
 
 def covid():
-    """Figure 2 of the article: opposition to COVID-19 policies by party, over time.
+    """The article's measure, member by member, in two periods.
 
-    Follows the replication code (figures.py): for each legislator and fortnight,
-    opposition = opposition tweets / tweets about COVID; then the mean and standard
-    error by party and date, with the two independents counted as Democrats because
-    they caucus with them. Legislator-fortnights with no COVID tweets have no share.
-    Party-fortnights with fewer than two such legislators (the first weeks of 2020)
-    have no standard error and are left out.
+    From the replication data (analysis_data.csv): each row is a legislator (an
+    anonymous entity_id) and fortnight, with their tweets about COVID-19 and how many
+    of those opposed COVID-19 policies. For each member and period, opposition is the
+    share of their COVID tweets in that period that opposed the policies (counts pooled
+    over the period's fortnights). Members appear if they sent at least
+    MIN_MEMBER_TWEETS COVID tweets in both periods. The two independents count as
+    Democrats, as in the article, because they caucus with them.
     """
     import statistics
     from collections import defaultdict
 
-    shares = defaultdict(list)
+    periods = [("2020-04-01", "2020-10-01"), ("2022-01-01", "2023-01-01")]
+    tweets = defaultdict(lambda: [[0.0, 0.0], [0.0, 0.0]])  # entity -> per period [opposed, total]
+    party_of = {}
+    last = ""
     for row in read_csv(POLCOMM + "/analysis_data.csv"):
-        total = float(row["total_tweets"])
-        if total > 0:
-            party = "Democrat" if row["party"] == "Independent" else row["party"]
-            shares[(row["date"], party)].append(float(row["opposition_tweet_count"]) / total)
+        last = max(last, row["date"])
+        for k, (start, end) in enumerate(periods):
+            if start <= row["date"] < end:
+                cell = tweets[row["entity_id"]][k]
+                cell[0] += float(row["opposition_tweet_count"])
+                cell[1] += float(row["total_tweets"])
+                party_of[row["entity_id"]] = "Democrat" if row["party"] == "Independent" else row["party"]
+    members = []
+    for entity, cells in tweets.items():
+        if all(c[1] >= MIN_MEMBER_TWEETS for c in cells):
+            party = 1 if party_of[entity] == "Republican" else 2
+            members.append([party] + [round(100 * c[0] / c[1], 1) for c in cells] + [int(c[1]) for c in cells])
+    members.sort()
 
-    def cell(date, party):
-        values = shares.get((date, party), [])
-        if len(values) < 2:
-            return None
-        sem = statistics.stdev(values) / len(values) ** 0.5
-        return [round(100 * statistics.mean(values), 1), round(100 * sem, 2), len(values)]
-
-    dates = sorted({date for date, _ in shares})
-    # date, then [mean %, standard error, legislators] for Republicans and for Democrats
-    series = [[date, cell(date, "Republican"), cell(date, "Democrat")] for date in dates]
-
-    def average(party_index, start, end):
-        values = [row[party_index][0] for row in series if start <= row[0] < end and row[party_index]]
-        return round(statistics.mean(values))
+    def median(party, k):
+        return round(statistics.median(m[1 + k] for m in members if m[0] == party))
 
     return {
-        "period_days": 14,
-        "series": series,
+        "periods": [[periods[0][0], "2020-09-30"], [periods[1][0], last]],
+        # party (1 Republican, 2 Democrat), % opposing in period 1, in period 2, COVID tweets in each
+        "members": members,
+        "min_tweets": MIN_MEMBER_TWEETS,
         "facts": {
-            # averages of the fortnightly party means, for the caption
-            "republican_2020": average(1, "2020-04-01", "2020-10-01"),
-            "republican_2022": average(1, "2022-01-01", "2023-01-01"),
-            "democrat_all": average(2, "2020-01-01", "2023-01-01"),
+            "republicans": sum(1 for m in members if m[0] == 1),
+            "democrats": sum(1 for m in members if m[0] == 2),
+            "republican_median": [median(1, 0), median(1, 1)],
+            "democrat_median": [median(2, 0), median(2, 1)],
         },
         "source": {
             "label": "“The Effects of COVID-19 Infection on Opposition to COVID-19 Policies”, Political Communication (2024)",
@@ -337,10 +367,112 @@ def covid():
     }
 
 
+def pop():
+    """Voters' issue priorities by gender, as the Perspectives on Politics article measures them.
+
+    The YouGov trackers in the replication repository (us_MIP.xlsx, uk_MIP.xlsx; the
+    Male and Female sheets), with issues combined exactly as mip_data() in the
+    replication's functions.py, over the window its figures use (late December 2017
+    to early January 2022). Each value is the share of respondents naming the issue,
+    averaged over the surveys in a calendar month. Americans choose one issue; Britons
+    may choose up to three, so the two countries' numbers are not on the same scale.
+    """
+    import pandas as pd
+
+    issues = ["health", "education", "environment", "crime", "defense", "immigration", "economy", "tax"]
+
+    def sheet(country, gender):
+        x = pd.read_excel(POP_DIR / f"data/{country}_MIP.xlsx", sheet_name=gender).transpose()
+        x.columns = x.iloc[0]
+        x = x.iloc[1:]
+        x.columns = x.columns.to_list()
+        x.columns = x.columns.str.replace(" ", "_").str.lower().str.replace("'", "").str.replace("/", "_").str.replace("&_", "")
+        x = x.apply(pd.to_numeric, errors="coerce")
+        if country == "us":
+            x["defense"] = x["terrorism"] + x["the_war_in_afghanistan"] + x.national_security_and_foreign_policy
+            x["crime"] = x.gun_control + x.crime_and_criminal_justice_reform
+            x["health"] = x.medicare + x["health_care"]
+            x["economy"] = x.jobs_and_the_economy + x.inflation_prices + x.inflation
+            x["environment"] = x.climate_change_and_the_environment
+            x["tax"] = x.taxes_and_government_spending
+        else:
+            x["immigration"] = x.immigration_asylum
+            x["economy"] = x.the_economy
+            x["environment"] = x.the_environment
+            x["defense"] = x.defence_and_security + x.defence_and_terrorism + x.afghanistan
+        x.index = pd.to_datetime(pd.Index(x.index.astype(str)).str.replace(".", "", regex=False).str.slice(0, 10))
+        x = x[(x.index >= "2017-12-25") & (x.index < "2022-01-10")]
+        return x[issues]
+
+    out = {}
+    for country in ("us", "uk"):
+        women, men = sheet(country, "Female"), sheet(country, "Male")
+        months = sorted(set(women.index.to_period("M")) & set(men.index.to_period("M")))
+        rows = []
+        for month in months:
+            w = women[women.index.to_period("M") == month].mean()
+            m = men[men.index.to_period("M") == month].mean()
+            rows.append([str(month)] + [[round(100 * float(w[i]), 1), round(100 * float(m[i]), 1)] for i in issues])
+        mean_w = women.mean()
+        mean_m = men.mean()
+        out[country] = {
+            "surveys": int(len(women)),
+            "months": rows,  # month, then [women %, men %] for each issue
+            "means": [[round(100 * float(mean_w[i]), 1), round(100 * float(mean_m[i]), 1)] for i in issues],
+        }
+    return {
+        "issues": [i.capitalize() if i != "defense" else "Defence" for i in issues],
+        "us": out["us"],
+        "uk": out["uk"],
+        "source": {
+            "label": "“The Gender Gap in Elite-Voter Responsiveness Online”, Perspectives on Politics (2024)",
+            "url": "https://doi.org/10.1017/S153759272400104X",
+        },
+    }
+
+
+def efficiency():
+    """The energy-efficiency map of "Energy Bills and Manufactured Climate Backlash".
+
+    The paper maps the mean energy rating (A = 1 ... G = 7) of each LSOA in England and
+    Wales, from energy performance certificates lodged before 2021 (the latest per
+    building; energy_efficiency_lsoa21.parquet, built by code/script03). Here each LSOA
+    is placed at the mean position of its postcodes (ONS postcode directory) and the
+    LSOAs are pooled into EFFICIENCY_CELL_KM grid squares, weighting each by its number
+    of certificates.
+    """
+    import pandas as pd
+
+    lsoa = pd.read_parquet(ENERGY_PRICES_DIR / "energy_efficiency_lsoa21.parquet", columns=["lsoa21", "energy_rating_mean", "epc_count"])
+    pc = pd.read_csv(ENERGY_PRICES_DIR / "ONSPD_MAY_2025_UK.csv", usecols=["lsoa21", "oseast1m", "osnrth1m"], dtype={"lsoa21": str})
+    pc = pc.dropna()
+    pc = pc[pc["lsoa21"].str.match(r"^[EW]01")]
+    pc["oseast1m"] = pd.to_numeric(pc["oseast1m"], errors="coerce")
+    pc["osnrth1m"] = pd.to_numeric(pc["osnrth1m"], errors="coerce")
+    where = pc.dropna().groupby("lsoa21")[["oseast1m", "osnrth1m"]].mean()
+    d = lsoa.merge(where, left_on="lsoa21", right_index=True, how="inner")
+    size = EFFICIENCY_CELL_KM * 1000
+    d = d.assign(cx=(d["oseast1m"] // size).astype(int), cy=(d["osnrth1m"] // size).astype(int), w=d["energy_rating_mean"] * d["epc_count"])
+    cells = d.groupby(["cx", "cy"]).agg(w=("w", "sum"), n=("epc_count", "sum"), lsoas=("lsoa21", "size")).reset_index()
+    cells = cells[cells["n"] > 0]
+    x0, y0 = int(cells["cx"].min()), int(cells["cy"].min())
+    return {
+        "cell_km": EFFICIENCY_CELL_KM,
+        # grid column, grid row (from the south-west), mean rating (1 = A ... 7 = G), certificates
+        "cells": [[int(r.cx - x0), int(r.cy - y0), round(r.w / r.n, 2), int(r.n)] for r in cells.itertuples()],
+        "lsoas": int(len(d)),
+        "certificates": int(d["epc_count"].sum()),
+        "source": {
+            "label": "“Energy Bills and Manufactured Climate Backlash”, working paper (2025)",
+            "url": "https://osf.io/preprints/socarxiv/pn37c_v1",
+        },
+    }
+
+
 def main():
     previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     data = {}
-    for name, build in (("press", press), ("wedge", wedge), ("energy", energy), ("closures", closures), ("liberate", liberate), ("covid", covid)):
+    for name, build in (("press", press), ("wedge", wedge), ("energy", energy), ("closures", closures), ("liberate", liberate), ("covid", covid), ("pop", pop), ("efficiency", efficiency)):
         try:
             data[name] = build()
         except (FileNotFoundError, ImportError, OSError) as err:
@@ -353,7 +485,7 @@ def main():
     p = data["press"]
     print(f"press: {p['documents']:,} releases, {p['sentences']:,} sentences, top topics {p['topics'][:4]}, non-policy {p['non_policy']}%")
     w = data["wedge"]
-    print(f"wedge: {w['releases']:,} releases, {w['parties']} parties, {w['countries']} countries, {len(w['dates'])} half-years, facts {w['facts']}")
+    print(f"wedge: {len(w['parties'])} parties, {w['releases']:,} releases, {w['countries']} countries, {w['years']}, facts {w['facts']}")
     e = data["energy"]
     print(f"energy: {e['releases']:,} energy releases over {len(e['quarters'])} quarters, facts {e['facts']}")
     g = data["closures"]
@@ -361,7 +493,13 @@ def main():
     s = data["liberate"]
     print(f"liberate: total interest {sum(x[2] for x in s['states'])}, top {sorted(s['states'], key=lambda x: -x[2])[:4]}")
     v = data["covid"]
-    print(f"covid: {len(v['series'])} fortnights, facts {v['facts']}")
+    print(f"covid: {len(v['members'])} members, periods {v['periods']}, facts {v['facts']}")
+    m = data["liberate"]["mobility"]
+    print(f"mobility: {len(m['movement'])} days, peak movement {max(r[1] for r in m['movement'])}")
+    q = data["pop"]
+    print(f"pop: US {q['us']['surveys']} surveys / {len(q['us']['months'])} months, UK {q['uk']['surveys']} / {len(q['uk']['months'])}; US means {q['us']['means']}")
+    f = data["efficiency"]
+    print(f"efficiency: {len(f['cells'])} cells, {f['lsoas']:,} LSOAs, {f['certificates']:,} certificates")
     print("wrote", OUT, f"({OUT.stat().st_size / 1024:.0f} KB)")
 
 

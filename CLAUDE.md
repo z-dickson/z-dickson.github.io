@@ -65,6 +65,17 @@ Open **http://localhost:4000**. Edits to content rebuild automatically and the
 browser live-reloads; only `_config.yml` changes need a server restart. Build
 takes ~5s.
 
+**After the November 2026 OS upgrade** (Ruby 3.2 replaced by 3.3) the gems were
+reinstalled for Ruby 3.3 (`sudo apt install ruby-dev`, then `/usr/bin/bundle install`
+plus the `mini_racer` symlink below). A stale `/usr/local/bin/bundle` from Ruby 3.2
+remains and fails with `env: 'ruby3.2'`; `bin/serve` falls back to `/usr/bin/bundle`
+when that happens (or delete the stale one: `sudo rm /usr/local/bin/bundle
+/usr/local/bin/bundler`). For other commands use `/usr/bin/bundle exec ...`.
+A production build (`JEKYLL_ENV=production /usr/bin/bundle exec jekyll build`) takes
+about 2.5 minutes. The upgrade also removed ImageMagick, so local builds log
+`convert: not found` and skip the responsive image sizes (harmless; CI has its own;
+`sudo apt install imagemagick` restores it).
+
 First-time setup on a new Linux machine (and the `mini_racer` gotcha) is
 documented in the comments at the top of `bin/serve`. In short: `mini_racer`
 fails to link on Debian/Ubuntu because the `libv8-node` gem ships its static lib
@@ -91,7 +102,7 @@ Live-reload runs on port 35729. Stop with Ctrl-C, or `docker compose down`.
 
 | What | File(s) |
 |------|---------|
-| Homepage (name linking to the about page, animated figure; nothing else) | `_pages/home.md` (layout `_layouts/home.liquid`) |
+| Homepage (name linking to the about page, small job title, animated figure; nothing else) | `_pages/home.md` (layout `_layouts/home.liquid`) |
 | About page: bio, profile photo, news list | `_pages/about.md` (permalink `/about/`, layout `_layouts/about.liquid`) |
 | Published papers | `_bibliography/papers.bib` |
 | Under review / working papers | `_bibliography/working.bib` |
@@ -121,46 +132,87 @@ The stock al-folio look is overridden by **`_sass/_custom.scss`**, imported last
   tilted (an earlier draft tilted the photo and journal covers; that was rejected).
 - **Homepage figure:** `assets/js/hero-figure.js` (vanilla JS on a canvas, no
   dependencies), markup in `_layouts/home.liquid`, switched on by `hero_figure: true`
-  in `_pages/home.md`. About 1,800 dots morph through six charts of **real data**,
-  **broadly one figure per piece of work** (PARTYPRESS has two, at the owner's request):
+  in `_pages/home.md`. About 1,800 dots morph through nine charts of **real data**
+  from seven pieces of work (PARTYPRESS and the elite-cues APSR have two each, at the
+  owner's request; the Lancet report has none). Wherever the data allow, **each dot
+  is one real thing** (a practice, a party, a member, a month of surveys):
   1. PARTYPRESS working paper: press releases as lines of text, each mark coloured by
      policy topic (real sentence shares; the four most common topics get a colour).
   2. APSR 2024 (elite cues): a tile map of US states; dots are Google Trends
      interest in "liberate" on 17 April 2020, the three states named in the tweets
      highlighted.
-  3. Comparative Political Studies 2024: the article's Figure 2, party families' net
-     support for climate policy in their press releases by half-year (radical right
-     in ink, below zero), with dot clusters sized by number of releases.
-  4. APSR 2026 (NHS): one dot per GP practice in England that closed 2013-2023, on
-     an outline of England.
-  5. PARTYPRESS again: the article's Figure 2(b), what else press releases about
+  3. APSR 2024 again: the article's dynamic matrix-completion estimates for
+     Republican-majority counties in the three states (movement and staying at home,
+     10-23 April 2020; lines through the estimates, dots filling the 95% intervals).
+     Copied from `output_data/table1_dynamic_estimates_*.csv` of the final
+     replication upload. The underlying mobility data are Meta's and **may not be
+     redistributed**, so only these published estimates are used; the public Google
+     mobility data do not show the effect without the model, so they are not used.
+     The dots from the three named states on the map become the movement estimates.
+  4. Comparative Political Studies 2024: one dot per party (sized by releases), its
+     net support for climate policy over 2010-2022, a row per party family with the
+     family average marked. Parties with fewer than 20 releases are left out
+     (`MIN_PARTY_RELEASES`), and four parties listed under two English names are
+     merged. The build script asserts the caption's claim (every party below zero is
+     on the radical right); four radical-right parties are above zero.
+  5. APSR 2026 (NHS): one dot per GP practice in England that closed 2013-2023,
+     appearing on the map year by year, with a running year and count.
+  6. Perspectives on Politics 2024: what women and men name as the most important
+     issues (YouGov, 2018-2021), one dot per month, a panel each for the US and UK
+     on separate scales (Americans pick one issue, Britons up to three), issues
+     ordered by the gender gap. The dots are the voter side; the caption states the
+     paper's finding about representatives in words.
+  7. PARTYPRESS again: the article's Figure 2(b), what else press releases about
      energy talk about (climate or the economy), by quarter, with the two crisis
-     events marked. (The site owner asked for this in place of the Lancet figure,
-     so PARTYPRESS has two figures and the Lancet report none.)
-  6. Political Communication 2024: the article's Figure 2, the share of members'
-     COVID tweets opposing COVID policies by party and fortnight (party average as a
-     line, dots filling the band one standard error either side).
-  The order is deliberate: the three press-release figures (1, 3, 5) are spaced out
-  so they do not run back to back. To reorder, move entries in the `FIGURES` list.
+     events marked and the two lines labelled on the chart.
+  8. Energy bills working paper: the energy efficiency of homes before 2021 (mean EPC
+     rating, A = 1 ... G = 7), the paper's LSOA map pooled into 10 km squares, one
+     dot per square, coloured by quarter of squares: deep blue (most efficient), pale
+     blue, pale orange, deep orange (least). A single-hue orange scale was tried first
+     and looked flat; the blue-orange pair passed the dataviz palette validator in
+     both modes (a five-step version with a grey middle did not).
+  9. Political Communication 2024: one dot per member of Congress (anonymous ids from
+     the public replication data), a dot histogram per party by the share of their
+     COVID tweets opposing COVID policies, sliding from April-September 2020 to
+     January-April 2022, with the medians marked. Members need 5 COVID tweets in each
+     period (`MIN_MEMBER_TWEETS`).
+  The order is deliberate: the press-release figures (1, 4, 7) and the maps (2, 5, 8)
+  are spaced out so they do not run back to back. To reorder, move entries in the
+  `FIGURES` list.
+  - Figures 5 and 9 have a **second step** after the dots arrive (`stages` in the
+    builder's return value). Pausing freezes a figure mid-step; a paused visitor, a
+    `/#figure-N` link and reduced motion all show where the step ends.
+  - On phones the pager sits directly under the canvas and the caption area as a
+    whole reserves the height of its longest version (`reserve()`), so the pager
+    never moves under a finger.
   - The numbers are in `_data/hero_figure.json`, inlined into the page by the layout.
-    `bin/build-hero-data.py` regenerates it. Figure 6 comes from a public GitHub
-    repo (`PolComm_2024_replication`); figures 1 to 5 read **project folders on the
+    `bin/build-hero-data.py` regenerates it. Figure 9 comes from a public GitHub
+    repo (`PolComm_2024_replication`); the others read **project folders on the
     author's machine** (paths at the top of the
-    script; needs pandas, pyarrow, shapely). If a folder is missing the script keeps
-    that section from the existing JSON. It counts rows and copies published values;
-    it does not re-estimate anything. Run prettier on the JSON afterwards.
+    script; needs pandas, pyarrow, shapely, openpyxl). If a folder is missing the script keeps
+    that section from the existing JSON. It counts rows, takes simple averages and
+    copies published values; it does not re-estimate anything. Run prettier on the
+    JSON afterwards.
   - Each figure's source line names the article and links to the publication (DOI,
     or the working-paper PDF), not to a data repo.
   - Captions, legends and sources are built in the `FIGURES` list in the script,
     mostly from the data, so they stay true if the data change.
-  - Pointing at a state (figure 2), a half-year (3), a quarter (5) or a fortnight (6)
-    shows its value;
+  - Pointing at the figure shows a value where there is one (a state, a day, a party,
+    an issue, a quarter, a grid square, a band of members);
     elsewhere the dots lean away from the pointer. It pauses off-screen, has a pager
     and a Pause button, and does not autoplay under `prefers-reduced-motion`.
     `/#figure-3` opens on a given figure, paused.
-  - The homepage is deliberately just the name and the figure: no job title under
-    the name, no bio and no news (those are on the about page). The name in the
+  - The homepage is deliberately just the name, a small grey job title under it
+    (`subtitle:` in `_pages/home.md`, "Fellow in Advanced Quantitative Methods, LSE";
+    added at the owner's request in November 2026) and the figure: no bio and no news
+    (those are on the about page). The name in the
     homepage heading links to the about page.
+  - The homepage name and job title are centred (only on the homepage; other page
+    titles stay left-aligned). A hairline (`--axis-color`) runs the full page width under them, so
+    the name does not float alone above the figure. On phones (<576px) the figure's
+    caption is justified, flush with both edges; on desktop it stays left-aligned.
+    The source line under it is left ragged on purpose (a justified link stretches
+    its underline).
 - **Navigation:** there is no separate "home" item; the name in the navbar links
   home (on the homepage that slot shows the social icons; the big name in the
   homepage heading links to the about page instead). The about page is an
