@@ -207,16 +207,18 @@ The stock al-folio look is overridden by **`_sass/_custom.scss`**, imported last
     added at the owner's request in November 2026) and the figure: no bio and no news
     (those are on the about page). The name in the
     homepage heading links to the about page.
-  - The homepage name and job title are centred (only on the homepage; other page
-    titles stay left-aligned). A hairline (`--axis-color`) runs the full page width under them, so
+  - A hairline (`--axis-color`) runs the full page width under them, so
     the name does not float alone above the figure. On phones (<576px) the figure's
     caption is justified, flush with both edges; on desktop it stays left-aligned.
     The source line under it is left ragged on purpose (a justified link stretches
     its underline).
 - **Navigation:** there is no separate "home" item; the name in the navbar links
-  home (on the homepage that slot shows the social icons; the big name in the
-  homepage heading links to the about page instead). The about page is an
-  ordinary nav page with `nav_order: 0`.
+  home. On the homepage that slot is empty (`enable_navbar_social: false`): the
+  contact icons sit under the name and job title instead, as thin-line Tabler icons
+  (`_includes/contact_links.liquid`, switched on by `contact_links: true` in
+  `_pages/home.md`; Google Scholar has no Tabler icon, so a graduation cap stands in).
+  The big name in the homepage heading links to the about page. The about page is an
+  ordinary nav page with `nav_order: 0`, with the original icon set at its foot.
 - **Page accents:** each page sets `accent:` in its front matter (`blue`, `orange`,
   `aqua`, `yellow`, `magenta`); `_layouts/default.liquid` turns that into a body class
   and `--page-color`. These are the same five "series" colours the figure uses,

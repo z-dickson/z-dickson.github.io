@@ -1,0 +1,25 @@
+{% comment %}
+  Contact and profile links as a row of thin-line icons (Tabler, bundled with the
+  theme), shown under the name on the homepage. Each link has a visible-on-hover
+  title and an aria-label. Google Scholar has no Tabler icon; the graduation cap
+  stands in for it, as it echoes Scholar's own mark.
+{% endcomment %}
+{% if site.email %}
+  <a href="mailto:{{ site.email | encode_email }}" title="Email" aria-label="Email"><i class="ti ti-mail" aria-hidden="true"></i></a>
+{% endif %}
+{% if site.scholar_userid %}
+  <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" title="Google Scholar" aria-label="Google Scholar"
+    ><i class="ti ti-school" aria-hidden="true"></i
+  ></a>
+{% endif %}
+{% if site.github_username %}
+  <a href="https://github.com/{{ site.github_username }}" title="GitHub" aria-label="GitHub"><i class="ti ti-brand-github" aria-hidden="true"></i></a>
+{% endif %}
+{% if site.linkedin_username %}
+  <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}" title="LinkedIn" aria-label="LinkedIn"
+    ><i class="ti ti-brand-linkedin" aria-hidden="true"></i
+  ></a>
+{% endif %}
+{% if site.bluesky_url %}
+  <a href="{{ site.bluesky_url }}" title="Bluesky" aria-label="Bluesky"><i class="ti ti-brand-bluesky" aria-hidden="true"></i></a>
+{% endif %}

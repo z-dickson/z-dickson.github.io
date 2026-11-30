@@ -134,10 +134,9 @@ b {
   }
 }
 
-// Homepage: the name and job title centred, over a hairline the full width of the
-// page, so the name has a floor to stand on rather than floating above the figure.
+// Homepage: a hairline under the name and job title, the full width of the page, so
+// the name has a floor to stand on rather than floating above the figure.
 .post.home .post-header {
-  text-align: center;
   padding-bottom: 1.75rem;
   border-bottom: 1.5px solid var(--axis-color);
 
@@ -152,6 +151,33 @@ b {
     line-height: 1.4;
     letter-spacing: 0.01em;
     color: var(--global-text-color-light);
+  }
+
+  // Contact icons under the job title: thin-line, grey, darkening on hover. The
+  // padding gives each a comfortable tap target; the negative margin keeps the first
+  // icon's glyph on the text edge.
+  .home-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem;
+    margin: 0.55rem 0 -0.4rem -0.45rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.45rem;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--global-text-color-light);
+      text-decoration: none;
+      transition: color 0.15s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--global-text-color);
+      }
+    }
   }
 }
 
@@ -808,6 +834,16 @@ a.btncv {
   // The canvas has room above the figure already, so less space under the hairline.
   .post.home .post-header {
     margin-bottom: 1rem;
+  }
+
+  // Finger-sized targets for the contact icons (about 44px square).
+  .post.home .post-header .home-contact {
+    gap: 0;
+    margin: 0.35rem 0 -0.6rem -0.65rem;
+
+    a {
+      padding: 0.65rem;
+    }
   }
 
   // The pager and Pause button sit straight under the figure on a phone, so they

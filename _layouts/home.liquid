@@ -3,7 +3,8 @@ layout: default
 ---
 {% comment %}
   Homepage: the name (a link to the about page), a small grey job title (`subtitle:`
-  in _pages/home.md) and the animated figure, nothing else. Any text in the body of
+  in _pages/home.md), a row of contact icons (`contact_links: true`;
+  _includes/contact_links.liquid) and the animated figure, nothing else. Any text in the body of
   _pages/home.md would show if added (left out on purpose), as would the news list
   with `news: true`. The bio, photo and news
   live on the about page (_pages/about.md, _layouts/about.liquid).
@@ -23,6 +24,9 @@ layout: default
     </h1>
     {% if page.subtitle %}
       <p class="desc">{{ page.subtitle }}</p>
+    {% endif %}
+    {% if page.contact_links %}
+      <nav class="home-contact" aria-label="Contact and profiles">{% include contact_links.liquid %}</nav>
     {% endif %}
   </header>
 
